@@ -21,20 +21,20 @@ else
     warn "没有找到 tmux，请先安装"
 fi
 
-# 2. 备份并安装 tmux.conf
+# 2. 备份并安装 tmux.conf（软链：改仓库即改配置）
 mkdir -p "$LOCAL_BIN"
-if [ -f "$CONF" ]; then
+if [ -f "$CONF" ] && [ ! -L "$CONF" ]; then
     backup="$CONF.bak.$(date +%Y%m%d-%H%M%S)"
     cp "$CONF" "$backup"
     info "已备份原配置到 $backup"
 fi
-install -m644 "$DIR/tmux.conf" "$CONF"
-info "已安装 $CONF"
+ln -sfn "$DIR/tmux.conf" "$CONF"
+info "已软链 $CONF -> $DIR/tmux.conf"
 
-# 3. 安装弹窗脚本
-install -m755 "$DIR/bin/yazi-popup" "$LOCAL_BIN/yazi-popup"
-install -m755 "$DIR/bin/zcd" "$LOCAL_BIN/zcd"
-info "已安装 $LOCAL_BIN/yazi-popup 和 $LOCAL_BIN/zcd"
+# 3. 安装弹窗脚本（同样软链）
+ln -sfn "$DIR/bin/yazi-popup" "$LOCAL_BIN/yazi-popup"
+ln -sfn "$DIR/bin/zcd" "$LOCAL_BIN/zcd"
+info "已软链 $LOCAL_BIN/yazi-popup 和 $LOCAL_BIN/zcd"
 
 # 4. 可选依赖检查
 missing=0

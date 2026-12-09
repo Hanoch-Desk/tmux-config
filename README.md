@@ -26,13 +26,17 @@ cd ~/dotfiles/tmux
 
 `install.sh` 做的事：
 
-1. 备份已有的 `~/.tmux.conf`（`~/.tmux.conf.bak.YYYYMMDD-HHMMSS`）
-2. 复制 `tmux.conf` 到 `~/.tmux.conf`
-3. 复制 `bin/yazi-popup`、`bin/zcd` 到 `~/.local/bin`（0755）
+1. 备份已有的 `~/.tmux.conf`（`~/.tmux.conf.bak.YYYYMMDD-HHMMSS`，本来已是软链则跳过）
+2. 把 `~/.tmux.conf` 软链到本仓库的 `tmux.conf`
+3. 把 `bin/yazi-popup`、`bin/zcd` 软链到 `~/.local/bin`
 4. 检查可选依赖是否在 PATH 里
 5. 如果 tmux 正在运行，自动 `source-file` 重载
 
 装完新开一个 tmux 即可；已经在 tmux 里的话按 `C-a r` 重载。
+
+> 因为都是软链，**改仓库里的文件就等于改配置**：编辑 `tmux.conf` 后 `C-a r` 立即生效，`git commit` 就是版本记录。注意仓库目录别挪位置，否则软链会断。
+
+如果只想临时试一下、不想留软链，直接 `cp tmux.conf ~/.tmux.conf` 即可。
 
 ## 键位
 
