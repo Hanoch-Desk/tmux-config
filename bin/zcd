@@ -1,0 +1,16 @@
+#!/bin/sh
+# zoxide + fzf 目录跳转，在 tmux popup 里运行。
+# 退出的目录会被发送给「调用 popup 的那个 pane」。
+#
+# 关键点：display-popup 的命令里 #{pane_id} 不会被展开，所以这里自己向 tmux 要。
+target=$(tmux display-message -p '#{pane_id}' 2>/dev/null)
+
+dir=$(zoxide query -l 2>/dev/null | fzf --height 100% --reverse --prompt='cd> ') || exit 0
+[ -z "$dir" ] && exit 0
+
+# POSIX sh 没有 printf %q，手工包单引号
+esc=$(printf '%s' "$dir" | sed "s/'/'\\\\''/g")
+
+if [ -n "$target" ]; then
+    tmux send-keys -t "$target" "cd -- '$esc'" Enter
+fi

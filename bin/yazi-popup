@@ -1,0 +1,25 @@
+#!/bin/sh
+# yazi in a tmux popup; on exit, cd the originating pane to the last visited dir.
+# Note: #{pane_id} is NOT expanded inside display-popup commands, so ask tmux.
+target=$(tmux display-message -p '#{pane_id}' 2>/dev/null)
+cwd_file=$(mktemp "${TMPDIR:-/tmp}/yazi-cwd.XXXXXX") || exit 1
+
+yazi --cwd-file="$cwd_file"
+status=$?
+
+dir=$(cat -- "$cwd_file" 2>/dev/null)
+rm -f -- "$cwd_file"
+
+# 启动/运行出错时把信息留在弹窗里，避免"闪一下就没了、什么都看不到"
+if [ "$status" -ne 0 ]; then
+    printf '\n[yazi 异常退出，退出码 %s] 按 Enter / Esc 关闭弹窗…' "$status"
+    read -r _ 2>/dev/null
+    exit 1
+fi
+
+if [ -n "$dir" ] && [ -n "$target" ]; then
+    # POSIX sh has no printf %q; wrap in single quotes by hand.
+    esc=$(printf '%s' "$dir" | sed "s/'/'\\\\''/g")
+    tmux send-keys -t "$target" "cd -- '$esc'" Enter
+fi
+exit 0
